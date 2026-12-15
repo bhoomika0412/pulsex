@@ -14,6 +14,7 @@ app.use('/api/records', require('./routes/records'));
 app.use('/api/consent', require('./routes/consent'));
 app.use('/api/orders', require('./routes/orders'));
 app.use('/api/audit', require('./routes/audit'));
+app.use('/api/summary', require('./routes/summary'));
 
 mongoose
   .connect(process.env.MONGO_URI)

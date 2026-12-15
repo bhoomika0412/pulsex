@@ -2,6 +2,7 @@
 import api, { cachedGet } from '../api';
 import Timeline from '../components/Timeline';
 import QRScanner from '../components/QRScanner';
+import EmergencyCard from '../components/EmergencyCard';
 
 export default function DoctorPortal({ user, logout }) {
   const [hid, setHid] = useState('');
@@ -13,7 +14,6 @@ export default function DoctorPortal({ user, logout }) {
   const [saved, setSaved] = useState(0);
   const [msg, setMsg] = useState('');
   const [scanning, setScanning] = useState(false);
-  const [report, setReport] = useState(null);
 
   const search = async (id = hid) => {
     const clean = String(id).trim();
@@ -64,19 +64,12 @@ export default function DoctorPortal({ user, logout }) {
     data.duplicate ? setDup(data) : place(false);
   };
 
-  const viewReport = async () => {
-    const rec = dup.record;
+  const viewReport = () => {
     setSaved((s) => s + dup.cost);
-    setMsg(`♻️ Repeat avoided: ${rec.testName} (${rec.hospital})`);
+    setMsg(`♻️ Repeat avoided. Existing report: ${dup.record.testName} (${dup.record.hospital})`);
     setDup(null);
     setOrder('');
-    setReport({ rec, image: null, loading: true });
-    try {
-      const { data } = await api.get(`/records/${rec._id}/image`);
-      setReport({ rec, image: data.image, loading: false });
-    } catch {
-      setReport({ rec, image: null, loading: false });
-    }
+    document.getElementById('timeline')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
@@ -117,6 +110,7 @@ export default function DoctorPortal({ user, logout }) {
 
           {pt.status === 'approved' && (
             <>
+              <EmergencyCard patientId={pt.patient._id} />
               <div className="card">
                 <h3>Doctor Orders</h3>
                 <form className="row" onSubmit={check}>
@@ -157,30 +151,6 @@ export default function DoctorPortal({ user, logout }) {
             search(text);
           }}
         />
-      )}
-
-            {report && (
-        <div className="modal" onClick={() => setReport(null)}>
-          <div
-            className="card alert"
-            style={{ maxWidth: 720, width: '92%', maxHeight: '90vh', overflow: 'auto' }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h3>{report.rec.testName}</h3>
-            <p className="muted">
-              {report.rec.hospital} • {new Date(report.rec.date).toLocaleDateString()}
-            </p>
-            {report.rec.notes && <p>{report.rec.notes}</p>}
-            {report.loading && <p>Loading report...</p>}
-            {report.image && (
-              <img src={report.image} alt="report" style={{ width: '100%', borderRadius: 8 }} />
-            )}
-            {!report.loading && !report.image && (
-              <p className="muted">No photo is attached to this record.</p>
-            )}
-            <button className="btn primary" onClick={() => setReport(null)}>Close</button>
-          </div>
-        </div>
       )}
     </div>
   );

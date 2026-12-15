@@ -9,6 +9,14 @@ const User = mongoose.model('User', new Schema({
   role: { type: String, enum: ['patient', 'doctor'] },
   healthId: { type: String, unique: true, sparse: true },
   hospital: String,
+  profile: {
+    bloodGroup: String,
+    conditions: [String],
+    allergies: [String],
+    medications: [String],
+    emergencyName: String,
+    emergencyPhone: String,
+  },
 }, { timestamps: true }));
 
 const recordSchema = new Schema({

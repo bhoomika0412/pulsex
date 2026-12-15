@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import api, { cachedGet } from '../api';
 import Timeline from '../components/Timeline';
+import HealthProfile from '../components/HealthProfile';
 
 const toDataUrl = (file) =>
   new Promise((resolve, reject) => {
@@ -168,6 +169,8 @@ export default function PatientDashboard({ user, logout }) {
               </form>
             )}
           </div>
+
+          <HealthProfile />
 
           <div className="card">
             <h3>My Timeline</h3>

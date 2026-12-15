@@ -31,7 +31,7 @@ router.post('/check', auth(['doctor']), async (req, res) => {
     patient: patientId,
     testName: new RegExp(rule.key, 'i'),
     date: { $gte: since },
-  }).sort({ date: -1 });
+  }).select('-image').sort({ date: -1 });
 
   if (!rec) return res.json({ duplicate: false });
   const daysAgo = Math.floor((Date.now() - new Date(rec.date)) / 86400000);

@@ -1,19 +1,31 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import Login from './pages/Login';
+import PatientDashboard from './pages/PatientDashboard';
+import DoctorPortal from './pages/DoctorPortal';
 
 export default function App() {
-  const [status, setStatus] = useState('loading...');
+  const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('user') || 'null'));
 
-  useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_URL}/api/health`)
-      .then(r => r.json())
-      .then(d => setStatus(JSON.stringify(d)))
-      .catch(() => setStatus('failed'));
-  }, []);
+  const onAuth = (data) => {
+    localStorage.clear(); // never mix one person's cached data with another's
+    localStorage.setItem('token', data.token);
+    localStorage.setItem('user', JSON.stringify(data.user));
+    setUser(data.user);
+  };
+  const logout = () => {
+    localStorage.clear();
+    setUser(null);
+  };
+
+  const home = user ? (user.role === 'doctor' ? '/doctor' : '/patient') : '/login';
 
   return (
-    <div>
-      <h1>Team PulseX</h1>
-      <p>{status}</p>
-    </div>
+    <Routes>
+      <Route path="/login" element={user ? <Navigate to={home} /> : <Login onAuth={onAuth} />} />
+      <Route path="/patient" element={user?.role === 'patient' ? <PatientDashboard user={user} logout={logout} /> : <Navigate to="/login" />} />
+      <Route path="/doctor" element={user?.role === 'doctor' ? <DoctorPortal user={user} logout={logout} /> : <Navigate to="/login" />} />
+      <Route path="*" element={<Navigate to={home} />} />
+    </Routes>
   );
 }
